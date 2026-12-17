@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="container">
+    <div>
+      <h1>Your Skills.<br><span>Your Confidence.</span><br>Your Next Opportunity.</h1>
+      <p>AI-powered mock interviews to help you prepare, practice and excel in your next IT interview.</p>
+      <div class="hero-actions">
+        {% if user.is_authenticated and user.is_candidate %}
+          <a href="{% url 'interviews:role_selection' %}" class="btn btn-primary btn-lg">Start Your Interview →</a>
+        {% elif user.is_authenticated %}
+          <a href="{% url 'accounts:dashboard' %}" class="btn btn-primary btn-lg">Go to Dashboard →</a>
+        {% else %}
+          <a href="{% url 'accounts:register' %}" class="btn btn-primary btn-lg">Start Your Interview →</a>
+          <a href="{% url 'home' %}#features" class="btn btn-outline btn-lg">Explore Features</a>
+        {% endif %}
+      </div>
+    </div>
+    <div class="hero-visual">
+      <h2 style="margin:0 0 0.5rem;">Ace Your Dream Interview with AI</h2>
+      <p style="opacity:0.9;margin:0;">Practice. Analyze. Improve.</p>
+      <div style="margin-top:2rem;display:flex;gap:0.75rem;flex-wrap:wrap;">
+        <span class="badge" style="background:rgba(255,255,255,0.2);color:white;">AI Evaluation</span>
+        <span class="badge" style="background:rgba(255,255,255,0.2);color:white;">Voice Support</span>
+        <span class="badge" style="background:rgba(255,255,255,0.2);color:white;">18+ IT Roles</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="about">
+  <div class="container">
+    <h2 class="section-title">About SELF CHECK</h2>
+    <p class="section-sub" style="max-width:640px;margin-left:auto;margin-right:auto;">
+      SELF CHECK is your AI-powered interview preparation platform designed to help students, freshers and professionals improve their skills, build confidence and achieve their dream career.
+    </p>
+    <div class="stats-row">
+      <div class="stat"><div class="num">10K+</div><div class="label">Happy Users</div></div>
+      <div class="stat"><div class="num">4.8/5</div><div class="label">User Rating</div></div>
+      <div class="stat"><div class="num">100%</div><div class="label">Free to Start</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="features" style="background:var(--white);">
+  <div class="container">
+    <h2 class="section-title">Powerful Features</h2>
+    <p class="section-sub">Everything you need for a successful interview</p>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">🤖</div>
+        <h3>AI-Powered Interviews</h3>
+        <p>Realistic questions tailored to your role</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">💼</div>
+        <h3>Role-Based Questions</h3>
+        <p>18+ IT roles with custom banks</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🎙️</div>
+        <h3>Voice Assistance</h3>
+        <p>Speak answers & hear questions</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📊</div>
+        <h3>Real-Time Feedback</h3>
+        <p>Evidence-based AI scoring</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🏆</div>
+        <h3>Performance Reports</h3>
+        <p>Strengths, gaps & recommendations</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">⏱️</div>
+        <h3>Interview History</h3>
+        <p>Track progress over time</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="roles">
+  <div class="container">
+    <h2 class="section-title">Popular Interview Roles</h2>
+    <p class="section-sub">Choose from a wide range of IT roles</p>
+    <div class="roles-grid">
+      {% for role in featured_roles %}
+      <div class="role-chip">
+        <div class="icon">{{ role.icon|default:"💻" }}</div>
+        <span>{{ role.name }}</span>
+      </div>
+      {% empty %}
+      <div class="role-chip"><div class="icon">🐍</div><span>Python Developer</span></div>
+      <div class="role-chip"><div class="icon">☕</div><span>Java Developer</span></div>
+      <div class="role-chip"><div class="icon">⚛️</div><span>React Developer</span></div>
+      <div class="role-chip"><div class="icon">☁️</div><span>Cloud Engineer</span></div>
+      <div class="role-chip"><div class="icon">📈</div><span>Data Scientist</span></div>
+      <div class="role-chip"><div class="icon">🔒</div><span>Cybersecurity Analyst</span></div>
+      <div class="role-chip"><div class="icon">🗄️</div><span>Database Administrator</span></div>
+      {% endfor %}
+    </div>
+    <div style="text-align:center;margin-top:1.75rem;">
+      {% if user.is_authenticated and user.is_candidate %}
+        <a href="{% url 'interviews:role_selection' %}" class="btn btn-primary">Start Interview →</a>
+      {% else %}
+        <a href="{% url 'accounts:register' %}" class="btn btn-primary">Get Started Free →</a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<section class="section" id="how" style="background:var(--white);">
+  <div class="container">
+    <h2 class="section-title">How It Works</h2>
+    <p class="section-sub">Just 4 simple steps to get started</p>
+    <div class="features-grid" style="max-width:900px;margin:0 auto;">
+      <div class="feature-card"><div class="feature-icon">1</div><h3>Create an Account</h3><p>Sign up as Candidate or Interviewer</p></div>
+      <div class="feature-card"><div class="feature-icon">2</div><h3>Select Your IT Role</h3><p>Pick role, level & difficulty</p></div>
+      <div class="feature-card"><div class="feature-icon">3</div><h3>Attend AI Mock Interview</h3><p>Answer via text or voice</p></div>
+      <div class="feature-card"><div class="feature-icon">4</div><h3>Get Your Performance Report</h3><p>Detailed scores & feedback</p></div>
+    </div>
+    <div style="margin-top:2.5rem;background:var(--emerald-50);border-radius:var(--radius);padding:1.5rem 2rem;max-width:700px;margin-left:auto;margin-right:auto;">
+      <h3 style="margin:0 0 0.5rem;color:var(--emerald-dark);">AI Evaluation</h3>
+      <p style="margin:0;font-size:0.95rem;color:var(--slate-700);">Transparent & detailed evaluation with 7 key criteria: Technical Accuracy (30%), Relevance (20%), Problem-Solving (15%), Communication (10%) and more.</p>
+      <p style="margin:0.75rem 0 0;font-size:0.85rem;color:var(--slate-500);">AI scores are practice feedback — not guaranteed real-world hiring decisions.</p>
+    </div>
+  </div>
+</section>
+{% endblock %}

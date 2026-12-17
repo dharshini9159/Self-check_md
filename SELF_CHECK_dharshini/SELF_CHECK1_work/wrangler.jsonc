@@ -1,0 +1,25 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "self-check-django",
+  "main": "src/index.py",
+  "compatibility_date": "2026-12-17",
+  "compatibility_flags": ["python_workers"],
+  "assets": {
+    "directory": "./public"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "self-check-db",
+      "database_id": "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+    }
+  ],
+  "vars": {
+    "CLOUDFLARE_WORKER": "1",
+    "DEBUG": "False",
+    "ALLOWED_HOSTS": "*",
+    "AI_PROVIDER": "openai",
+    "AI_BASE_URL": "https://api.openai.com/v1",
+    "AI_MODEL": "gpt-4o-mini"
+  }
+}

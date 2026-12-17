@@ -1,0 +1,235 @@
+{% extends "base.html" %}
+{% block title %}Interview Room{% endblock %}
+
+{% block content %}
+<div class="room-layout">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;flex-wrap:wrap;gap:0.5rem;">
+    <div>
+      <strong>{{ session.job_role.name }}</strong>
+      <span class="badge badge-slate" style="margin-left:0.5rem;">{{ session.get_difficulty_display }}</span>
+    </div>
+    <div class="timer" id="timer">03:00</div>
+  </div>
+
+  <div class="progress-bar-wrap">
+    <div class="progress-bar" style="width: {{ progress }}%;"></div>
+  </div>
+  <p style="font-size:0.85rem;color:var(--slate-500);margin:0 0 1rem;">
+    Question {{ question_number }} of {{ total }}
+  </p>
+
+  <div class="question-card">
+    <div class="question-meta">
+      <span class="badge">{{ question.get_question_type_display }}</span>
+      <span class="badge badge-slate">{{ question.get_difficulty_display }}</span>
+    </div>
+    <h2 style="font-size:1.2rem;margin:0 0 1rem;line-height:1.4;" id="questionText">{{ question.text }}</h2>
+    <button type="button" class="btn btn-outline" id="speakBtn" title="Read question aloud">🔊 Speak Question</button>
+  </div>
+
+  <div class="answer-area">
+    <label style="font-weight:600;display:block;margin-bottom:0.5rem;">Your Answer</label>
+    <textarea id="answerText" placeholder="Type your answer here, or use the microphone to speak..."></textarea>
+    <div class="voice-controls">
+      <button type="button" class="mic-btn" id="micBtn" title="Start / stop voice input">🎤</button>
+      <span id="voiceStatus" style="font-size:0.9rem;color:var(--slate-500);">Click mic to answer by voice (browser support required)</span>
+    </div>
+    <div style="margin-top:1rem;padding:0.75rem;background:var(--slate-50);border-radius:12px;border:1px solid var(--slate-200);">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.5rem;">
+        <label style="font-weight:600;margin:0;">Optional webcam preview</label>
+        <button type="button" class="btn btn-outline" id="webcamBtn" style="padding:0.35rem 0.75rem;font-size:0.85rem;">Enable camera</button>
+      </div>
+      <video id="webcamPreview" autoplay muted playsinline style="display:none;width:100%;max-width:320px;border-radius:10px;background:#000;"></video>
+      <p id="webcamStatus" style="margin:0.4rem 0 0;font-size:0.8rem;color:var(--slate-500);">Camera is optional and used only for your own preview. No video is recorded or analyzed.</p>
+    </div>
+    <div style="display:flex;gap:0.75rem;flex-wrap:wrap;margin-top:1rem;">
+      <button type="button" class="btn btn-primary" id="submitBtn">Submit Answer →</button>
+      <button type="button" class="btn btn-ghost" id="skipBtn">Skip</button>
+    </div>
+    <p id="statusMsg" style="margin-top:0.75rem;font-size:0.9rem;color:var(--slate-500);"></p>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function() {
+  const sessionId = {{ session.pk }};
+  const timeLimit = {{ question.time_limit_seconds|default:180 }};
+  let remaining = timeLimit;
+  let timerInterval = null;
+  let answerMode = "text";
+  let recognizing = false;
+  let recognition = null;
+
+  const timerEl = document.getElementById("timer");
+  const answerEl = document.getElementById("answerText");
+  const statusEl = document.getElementById("statusMsg");
+  const micBtn = document.getElementById("micBtn");
+  const voiceStatus = document.getElementById("voiceStatus");
+  const submitBtn = document.getElementById("submitBtn");
+  const speakBtn = document.getElementById("speakBtn");
+
+  function formatTime(s) {
+    const m = Math.floor(s / 60).toString().padStart(2, "0");
+    const sec = (s % 60).toString().padStart(2, "0");
+    return m + ":" + sec;
+  }
+
+  function startTimer() {
+    timerEl.textContent = formatTime(remaining);
+    timerInterval = setInterval(() => {
+      remaining--;
+      timerEl.textContent = formatTime(Math.max(0, remaining));
+      if (remaining <= 0) {
+        clearInterval(timerInterval);
+        submitAnswer(true);
+      }
+    }, 1000);
+  }
+
+  // Text-to-speech for question
+  speakBtn.addEventListener("click", () => {
+    if (!window.speechSynthesis) {
+      voiceStatus.textContent = "Speech synthesis not supported in this browser.";
+      return;
+    }
+    const u = new SpeechSynthesisUtterance(document.getElementById("questionText").textContent);
+    u.rate = 0.95;
+    speechSynthesis.cancel();
+    speechSynthesis.speak(u);
+  });
+
+  // Speech recognition
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (SpeechRecognition) {
+    recognition = new SpeechRecognition();
+    recognition.continuous = true;
+    recognition.interimResults = true;
+    recognition.lang = "en-IN";
+
+    recognition.onresult = (event) => {
+      let final = "";
+      for (let i = event.resultIndex; i < event.results.length; i++) {
+        if (event.results[i].isFinal) final += event.results[i][0].transcript + " ";
+      }
+      if (final) {
+        answerEl.value = (answerEl.value + " " + final).trim();
+        answerMode = "voice";
+      }
+    };
+    recognition.onerror = () => {
+      recognizing = false;
+      micBtn.classList.remove("recording");
+      voiceStatus.textContent = "Voice recognition error. Try again or type your answer.";
+    };
+    recognition.onend = () => {
+      recognizing = false;
+      micBtn.classList.remove("recording");
+      voiceStatus.textContent = "Voice input stopped.";
+    };
+
+    micBtn.addEventListener("click", () => {
+      if (recognizing) {
+        recognition.stop();
+        return;
+      }
+      try {
+        recognition.start();
+        recognizing = true;
+        micBtn.classList.add("recording");
+        voiceStatus.textContent = "Listening… speak clearly.";
+        answerMode = "voice";
+      } catch (e) {
+        voiceStatus.textContent = "Could not start microphone.";
+      }
+    });
+  } else {
+    micBtn.disabled = true;
+    voiceStatus.textContent = "Speech recognition not supported. Please type your answer.";
+  }
+
+  function getCookie(name) {
+    let v = null;
+    if (document.cookie && document.cookie !== "") {
+      document.cookie.split(";").forEach(c => {
+        c = c.trim();
+        if (c.substring(0, name.length + 1) === (name + "=")) {
+          v = decodeURIComponent(c.substring(name.length + 1));
+        }
+      });
+    }
+    return v;
+  }
+
+  function submitAnswer(auto = false) {
+    if (timerInterval) clearInterval(timerInterval);
+    if (recognizing && recognition) recognition.stop();
+    submitBtn.disabled = true;
+    statusEl.textContent = auto ? "Time up – submitting…" : "Evaluating your answer with AI…";
+
+    const formData = new FormData();
+    formData.append("answer_text", answerEl.value);
+    formData.append("answer_mode", answerMode);
+    formData.append("time_taken", String(timeLimit - remaining));
+    formData.append("csrfmiddlewaretoken", getCookie("csrftoken") || "{{ csrf_token }}");
+
+    fetch(`/interviews/session/${sessionId}/submit/`, {
+      method: "POST",
+      body: formData,
+      credentials: "same-origin",
+    })
+    .then(r => r.json())
+    .then(data => {
+      if (data.success) {
+        statusEl.textContent = data.evaluation_status === "completed"
+          ? `Score for this answer: ${data.score ?? "—"} / 100. Loading next…`
+          : `Evaluation ${data.evaluation_status}. Loading next…`;
+        setTimeout(() => { window.location.href = data.next_url; }, 900);
+      } else {
+        statusEl.textContent = data.error || "Something went wrong.";
+        submitBtn.disabled = false;
+      }
+    })
+    .catch(() => {
+      statusEl.textContent = "Network error. Please try again.";
+      submitBtn.disabled = false;
+    });
+  }
+
+  submitBtn.addEventListener("click", () => submitAnswer(false));
+  document.getElementById("skipBtn").addEventListener("click", () => {
+    answerEl.value = answerEl.value || "(Skipped)";
+    submitAnswer(false);
+  });
+
+  // Optional webcam preview (no recording / no analysis)
+  const webcamBtn = document.getElementById("webcamBtn");
+  const webcamVideo = document.getElementById("webcamPreview");
+  const webcamStatus = document.getElementById("webcamStatus");
+  let webcamStream = null;
+  webcamBtn.addEventListener("click", async () => {
+    if (webcamStream) {
+      webcamStream.getTracks().forEach(t => t.stop());
+      webcamStream = null;
+      webcamVideo.srcObject = null;
+      webcamVideo.style.display = "none";
+      webcamBtn.textContent = "Enable camera";
+      webcamStatus.textContent = "Camera stopped.";
+      return;
+    }
+    try {
+      webcamStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+      webcamVideo.srcObject = webcamStream;
+      webcamVideo.style.display = "block";
+      webcamBtn.textContent = "Stop camera";
+      webcamStatus.textContent = "Preview only — nothing is recorded or sent to the server.";
+    } catch (err) {
+      webcamStatus.textContent = "Camera permission denied or unavailable. You can still answer by voice or text.";
+    }
+  });
+
+  startTimer();
+})();
+</script>
+{% endblock %}

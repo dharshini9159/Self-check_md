@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Login{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+  <div class="auth-visual">
+    <div class="brand" style="color:white;margin-bottom:2rem;">
+      <span class="logo" style="background:rgba(255,255,255,0.2);">✓</span> SELF CHECK
+    </div>
+    <h2>Ace Your Dream Interview with AI</h2>
+    <p>Practice. Analyze. Improve. Sign in to continue your journey.</p>
+  </div>
+  <div class="auth-form-wrap">
+    <div class="auth-card">
+      <h1>Welcome Back!</h1>
+      <p class="sub">Sign in to continue your journey</p>
+      <form method="post" action="">
+        {% csrf_token %}
+        <div class="form-group">
+          <label for="id_username">Email Address</label>
+          {{ form.username }}
+          {{ form.username.errors }}
+        </div>
+        <div class="form-group">
+          <label for="id_password">Password</label>
+          {{ form.password }}
+          {{ form.password.errors }}
+        </div>
+        <div class="form-group" style="display:flex;justify-content:space-between;align-items:center;">
+          <label class="form-check">
+            {{ form.remember_me }} Remember Me
+          </label>
+          <a href="#" style="font-size:0.85rem;">Forgot Password?</a>
+        </div>
+        {% if form.non_field_errors %}
+          <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+        {% endif %}
+        <button type="submit" class="btn btn-primary btn-block" style="margin-top:0.5rem;">Sign In →</button>
+      </form>
+      <p style="text-align:center;margin-top:1.5rem;font-size:0.9rem;color:var(--slate-500);">
+        Don't have an account? <a href="{% url 'accounts:register' %}">Create Account</a>
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}

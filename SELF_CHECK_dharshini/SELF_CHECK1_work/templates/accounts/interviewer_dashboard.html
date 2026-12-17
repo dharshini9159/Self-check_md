@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Interviewer Dashboard{% endblock %}
+
+{% block content %}
+<div class="dash-header">
+  <div class="container">
+    <h1 style="margin:0;">Interviewer Dashboard</h1>
+    <p style="margin:0.35rem 0 0;opacity:0.9;">Review candidate performance and manage questions</p>
+  </div>
+</div>
+<div class="dash-grid">
+  <div class="dash-card">
+    <h3>Question Bank</h3>
+    <p style="color:var(--slate-500);">Add and manage role-based interview questions via the Django admin.</p>
+    <a href="/admin/interviews/question/" class="btn btn-outline" style="margin-top:1rem;">Open Admin</a>
+  </div>
+  <div class="dash-card">
+    <h3>Candidate Reviews</h3>
+    <p style="color:var(--slate-500);">Override AI scores and leave additional feedback (coming in next iteration).</p>
+  </div>
+  <div class="dash-card">
+    <h3>Your Profile</h3>
+    <p>{{ profile.specialization|default:"Set your specialization" }}</p>
+    <a href="{% url 'accounts:profile' %}" class="btn btn-outline" style="margin-top:1rem;">Edit Profile</a>
+  </div>
+</div>
+{% endblock %}

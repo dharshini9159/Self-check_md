@@ -1,0 +1,85 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}SELF CHECK{% endblock %} | AI Mock Interviews</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/main.css' %}">
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <a href="{% url 'home' %}" class="brand">
+        <span class="logo">✓</span>
+        <span>SELF CHECK</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="{% url 'home' %}">Home</a></li>
+        <li><a href="{% url 'home' %}#features">Features</a></li>
+        <li><a href="{% url 'home' %}#roles">Interview Roles</a></li>
+        <li><a href="{% url 'home' %}#how">How It Works</a></li>
+        {% if user.is_authenticated %}
+          <li><a href="{% url 'accounts:dashboard' %}">Dashboard</a></li>
+          {% if user.is_candidate %}
+            <li><a href="{% url 'interviews:history' %}">History</a></li>
+          {% endif %}
+        {% endif %}
+      </ul>
+      <div class="nav-actions">
+        {% if user.is_authenticated %}
+          <span style="font-size:0.9rem;color:var(--slate-600);">Hi, {{ user.first_name|default:user.username }}</span>
+          <a href="{% url 'accounts:logout' %}" class="btn btn-ghost">Logout</a>
+        {% else %}
+          <a href="{% url 'accounts:login' %}" class="btn btn-ghost">Login</a>
+          <a href="{% url 'accounts:register' %}" class="btn btn-primary">Get Started</a>
+        {% endif %}
+      </div>
+    </div>
+  </nav>
+
+  {% if messages %}
+  <div class="messages">
+    {% for message in messages %}
+      <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {% block content %}{% endblock %}
+
+  <footer class="footer">
+    <div class="container">
+      <div>
+        <div class="brand" style="color:white;margin-bottom:0.75rem;">
+          <span class="logo">✓</span> SELF CHECK
+        </div>
+        <p style="font-size:0.9rem;max-width:280px;">Practice. Improve. Succeed. AI-powered mock interviews for your next IT role.</p>
+      </div>
+      <div>
+        <h4>Quick Links</h4>
+        <p><a href="{% url 'home' %}">Home</a></p>
+        <p><a href="{% url 'home' %}#features">Features</a></p>
+        <p><a href="{% url 'home' %}#roles">Roles</a></p>
+      </div>
+      <div>
+        <h4>Contact Us</h4>
+        <p>support@selfcheck.in</p>
+        <p>Chennai, India</p>
+      </div>
+      <div>
+        <h4>Follow Us</h4>
+        <p><a href="#">LinkedIn</a> · <a href="#">YouTube</a> · <a href="#">GitHub</a></p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      © 2025 SELF CHECK. All rights reserved. · Privacy Policy · Terms &amp; Conditions
+    </div>
+  </footer>
+
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

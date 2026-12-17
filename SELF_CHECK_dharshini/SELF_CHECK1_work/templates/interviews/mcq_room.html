@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}MCQ Interview{% endblock %}
+{% block content %}
+<div class="dash-header"><div class="container"><h1 style="margin:0;">MCQ Interview · {{ session.job_role.name }}</h1><p style="margin:.35rem 0 0;opacity:.9;">Question {{ question_number }} of {{ total }}</p></div></div>
+<div class="container" style="max-width:850px;margin:0 auto 3rem;padding:0 1.25rem;">
+  <div class="dash-card">
+    <div style="display:flex;justify-content:space-between;gap:1rem;align-items:center;flex-wrap:wrap;margin-bottom:1rem;"><span class="badge">{{ session.get_difficulty_display }}</span><strong>Time left: <span id="timer">{{ time_limit }}</span>s</strong></div>
+    <div style="height:8px;background:var(--slate-100);border-radius:99px;overflow:hidden;margin-bottom:1.5rem;"><div style="height:100%;width:{% widthratio question_number total 100 %}%;background:var(--emerald);"></div></div>
+    <h2 style="font-size:1.25rem;line-height:1.5;">{{ question.text }}</h2>
+    <form id="answerForm" style="margin-top:1.5rem;">
+      {% csrf_token %}
+      {% for key, value in question.options.items %}<label style="display:flex;gap:.75rem;align-items:flex-start;padding:1rem;border:1px solid var(--slate-200);border-radius:12px;margin:.65rem 0;cursor:pointer;"><input type="radio" name="selected_option" value="{{ key }}" style="margin-top:.3rem;"><span><strong>{{ key }}.</strong> {{ value }}</span></label>{% endfor %}
+      <button id="submitBtn" type="submit" class="btn btn-primary btn-lg" style="margin-top:1rem;">Submit & Next →</button>
+    </form>
+    <p id="status" role="status" style="margin-top:1rem;color:var(--slate-500);"></p>
+  </div>
+</div>
+<script>
+(() => {
+  const form = document.getElementById('answerForm');
+  const timer = document.getElementById('timer');
+  const status = document.getElementById('status');
+  const button = document.getElementById('submitBtn');
+  let remaining = Number(timer.textContent) || 60;
+  const started = Date.now();
+  let sent = false;
+  const tick = setInterval(() => { remaining -= 1; timer.textContent = Math.max(remaining, 0); if (remaining <= 0) submitAnswer(); }, 1000);
+  async function submitAnswer() {
+    if (sent) return; sent = true; clearInterval(tick); button.disabled = true; status.textContent = 'Saving your answer...';
+    const data = new FormData(form);
+    data.set('time_taken', Math.round((Date.now() - started) / 1000));
+    try {
+      const response = await fetch("{% url 'interviews:submit_mcq_answer' session.pk %}", {method:'POST', body:data, headers:{'X-Requested-With':'XMLHttpRequest'}});
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || 'Could not save answer.');
+      window.location.href = result.next_url;
+    } catch (error) { sent = false; button.disabled = false; status.textContent = error.message; }
+  }
+  form.addEventListener('submit', event => { event.preventDefault(); submitAnswer(); });
+})();
+</script>
+{% endblock %}

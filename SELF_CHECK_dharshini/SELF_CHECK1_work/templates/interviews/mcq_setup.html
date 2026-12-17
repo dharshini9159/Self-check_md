@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Start MCQ Interview{% endblock %}
+{% block content %}
+<div class="dash-header">
+  <div class="container">
+    <h1 style="margin:0;">Start MCQ Interview</h1>
+    <p style="margin:.35rem 0 0;opacity:.9;">Choose role, difficulty, category and number of questions.</p>
+  </div>
+</div>
+<div class="container" style="max-width:850px;margin:0 auto 3rem;padding:0 1.25rem;">
+  <form method="post" action="{% url 'interviews:start_mcq' %}">
+    {% csrf_token %}
+    <div class="dash-card" style="margin-bottom:1.25rem;">
+      <h3>IT Job Role</h3>
+      <div class="roles-grid" style="margin-top:1rem;">
+        {% for role in roles %}
+        <label class="role-chip">
+          <input type="radio" name="job_role" value="{{ role.pk }}" required style="display:none;"
+                 onchange="document.querySelectorAll('.role-chip').forEach(c=>c.classList.remove('selected'));this.closest('.role-chip').classList.add('selected');">
+          <div class="icon">{{ role.icon|default:"💻" }}</div>
+          <span>{{ role.name }}</span>
+        </label>
+        {% empty %}
+        <p>No active roles found. Run <code>python manage.py seed_data</code>.</p>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="dash-grid" style="margin-bottom:1.25rem;">
+      <div class="dash-card">
+        <h3>Difficulty</h3>
+        <select name="difficulty" class="form-control">
+          <option value="beginner">Beginner</option>
+          <option value="intermediate" selected>Intermediate</option>
+          <option value="advanced">Advanced</option>
+        </select>
+      </div>
+      <div class="dash-card">
+        <h3>Category</h3>
+        <select name="question_type" class="form-control">
+          <option value="">Any / Mixed</option>
+          <option value="technical">Technical Knowledge</option>
+          <option value="programming">Programming</option>
+          <option value="problem_solving">Problem Solving</option>
+          <option value="aptitude">Aptitude</option>
+          <option value="data_analysis">Data Analysis</option>
+          <option value="sql">SQL and Database</option>
+          <option value="hr">HR and Behavioral</option>
+          <option value="scenario">Real-world Scenarios</option>
+        </select>
+      </div>
+      <div class="dash-card">
+        <h3>Number of Questions</h3>
+        <select name="num_questions" class="form-control">
+          <option value="5">5 (Quick)</option>
+          <option value="10" selected>10 (Standard)</option>
+          <option value="15">15</option>
+          <option value="20">20</option>
+        </select>
+      </div>
+    </div>
+    <button type="submit" class="btn btn-primary btn-lg">Start MCQ Interview →</button>
+  </form>
+  <p style="color:var(--slate-500);font-size:.9rem;margin-top:1rem;">
+    Questions are managed in Django Admin. If none are available for the selected role/category, ask an administrator to add them (or run <code>python manage.py seed_data</code> after updates).
+  </p>
+</div>
+{% endblock %}

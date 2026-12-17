@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}Interview Results{% endblock %}
+
+{% block content %}
+<div class="dash-header">
+  <div class="container">
+    <h1 style="margin:0;">Performance Report</h1>
+    <p style="margin:0.35rem 0 0;opacity:0.9;">{{ session.job_role.name }} · {{ session.get_difficulty_display }} · {{ session.completed_at|date:"M d, Y" }}</p>
+  </div>
+</div>
+
+<div class="container" style="max-width:900px;margin:0 auto 3rem;padding:0 1.25rem;">
+  <div class="dash-card" style="text-align:center;margin-bottom:1.5rem;">
+    <div class="score-circle">{{ session.overall_score|default:"—" }}</div>
+    <p style="margin:0;color:var(--slate-500);">Overall Score (out of 100)</p>
+    <p style="font-size:0.85rem;color:var(--slate-500);margin-top:0.5rem;">
+      AI-generated scores are practice feedback and not guaranteed real-world hiring decisions.
+    </p>
+  </div>
+
+  {% if session.strengths or session.weaknesses %}
+  <div class="dash-grid" style="margin-bottom:1.5rem;">
+    <div class="dash-card">
+      <h3>Strengths</h3>
+      <p style="white-space:pre-wrap;font-size:0.95rem;">{{ session.strengths|default:"—" }}</p>
+    </div>
+    <div class="dash-card">
+      <h3>Areas to Improve</h3>
+      <p style="white-space:pre-wrap;font-size:0.95rem;">{{ session.weaknesses|default:"—" }}</p>
+    </div>
+  </div>
+  {% endif %}
+
+  {% if session.technical_assessment %}
+  <div class="dash-card" style="margin-bottom:1rem;">
+    <h3>Technical Assessment</h3>
+    <p style="white-space:pre-wrap;">{{ session.technical_assessment }}</p>
+  </div>
+  {% endif %}
+  {% if session.communication_assessment %}
+  <div class="dash-card" style="margin-bottom:1rem;">
+    <h3>Communication Assessment</h3>
+    <p style="white-space:pre-wrap;">{{ session.communication_assessment }}</p>
+  </div>
+  {% endif %}
+  {% if session.learning_recommendations %}
+  <div class="dash-card" style="margin-bottom:1.5rem;">
+    <h3>Learning Recommendations</h3>
+    <p style="white-space:pre-wrap;">{{ session.learning_recommendations }}</p>
+  </div>
+  {% endif %}
+
+  <h2 style="font-size:1.2rem;margin:1.5rem 0 1rem;">Answer-by-Answer Evaluation</h2>
+  {% for ans in answers %}
+  <div class="dash-card" style="margin-bottom:1rem;">
+    <div class="question-meta">
+      <span class="badge">Q{{ forloop.counter }}</span>
+      <span class="badge badge-slate">{{ ans.session_question.question.get_question_type_display }}</span>
+      {% if ans.evaluation %}
+        {% if ans.evaluation.status == "completed" %}
+          <span class="badge">Score: {{ ans.evaluation.display_score }}</span>
+        {% else %}
+          <span class="badge badge-slate">{{ ans.evaluation.get_status_display }}</span>
+        {% endif %}
+      {% endif %}
+    </div>
+    <p style="font-weight:600;margin:0.5rem 0;">{{ ans.session_question.question.text }}</p>
+    <p style="font-size:0.9rem;color:var(--slate-600);"><strong>Your answer:</strong> {{ ans.answer_text|truncatechars:400 }}</p>
+
+    {% if ans.evaluation and ans.evaluation.status == "completed" %}
+    <div class="criteria-grid">
+      <div class="criterion"><div class="score">{{ ans.evaluation.technical_accuracy }}</div><div class="name">Technical (30%)</div></div>
+      <div class="criterion"><div class="score">{{ ans.evaluation.relevance }}</div><div class="name">Relevance (20%)</div></div>
+      <div class="criterion"><div class="score">{{ ans.evaluation.problem_solving }}</div><div class="name">Problem-Solving (15%)</div></div>
+      <div class="criterion"><div class="score">{{ ans.evaluation.clarity }}</div><div class="name">Clarity (10%)</div></div>
+      <div class="criterion"><div class="score">{{ ans.evaluation.practical_application }}</div><div class="name">Practical (10%)</div></div>
+      <div class="criterion"><div class="score">{{ ans.evaluation.depth }}</div><div class="name">Depth (10%)</div></div>
+      <div class="criterion"><div class="score">{{ ans.evaluation.completeness }}</div><div class="name">Completeness (5%)</div></div>
+    </div>
+    {% if ans.evaluation.what_was_correct %}
+    <div class="eval-block"><strong>What you got right:</strong><br>{{ ans.evaluation.what_was_correct }}</div>
+    {% endif %}
+    {% if ans.evaluation.missing_concepts %}
+    <div class="eval-block"><strong>Missing concepts:</strong><br>{{ ans.evaluation.missing_concepts }}</div>
+    {% endif %}
+    {% if ans.evaluation.improvement_suggestions %}
+    <div class="eval-block"><strong>Suggestions:</strong><br>{{ ans.evaluation.improvement_suggestions }}</div>
+    {% endif %}
+    {% if ans.evaluation.stronger_answer_example %}
+    <div class="eval-block"><strong>Stronger answer example:</strong><br>{{ ans.evaluation.stronger_answer_example }}</div>
+    {% endif %}
+    {% elif ans.evaluation %}
+    <p style="color:var(--slate-500);font-size:0.9rem;">{{ ans.evaluation.error_message|default:"Evaluation unavailable." }}</p>
+    {% endif %}
+  </div>
+  {% empty %}
+  <p>No answers recorded.</p>
+  {% endfor %}
+
+  <div style="margin-top:1.5rem;display:flex;gap:0.75rem;flex-wrap:wrap;">
+    <a href="{% url 'interviews:role_selection' %}" class="btn btn-primary">Take Another Interview</a>
+    <a href="{% url 'interviews:history' %}" class="btn btn-outline">Interview History</a>
+    <a href="{% url 'accounts:dashboard' %}" class="btn btn-ghost">Dashboard</a>
+  </div>
+</div>
+{% endblock %}

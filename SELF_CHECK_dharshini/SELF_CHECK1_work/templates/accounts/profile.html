@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Profile{% endblock %}
+{% block content %}
+<div class="dash-header"><div class="container"><h1>Your Profile</h1></div></div>
+<div class="container" style="max-width:600px;margin:2rem auto;padding:0 1.25rem;">
+  <div class="dash-card">
+    <p><strong>Name:</strong> {{ user.get_full_name|default:user.username }}</p>
+    <p><strong>Email:</strong> {{ user.email }}</p>
+    <p><strong>Role:</strong> {{ user.get_role_display }}</p>
+    <p><strong>Phone:</strong> {{ user.phone|default:"—" }}</p>
+    <p style="color:var(--slate-500);font-size:0.9rem;">Full profile editing UI can be extended here.</p>
+  </div>
+</div>
+{% endblock %}

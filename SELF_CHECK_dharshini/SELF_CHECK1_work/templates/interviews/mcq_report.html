@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}MCQ Report{% endblock %}
+{% block content %}
+<div class="dash-header">
+  <div class="container">
+    <h1 style="margin:0;">MCQ Interview Report</h1>
+    <p style="margin:.35rem 0 0;opacity:.9;">{{ session.job_role.name }} · {{ session.completed_at|date:"M d, Y H:i" }} · {{ session.get_difficulty_display }}</p>
+  </div>
+</div>
+<div class="container" style="max-width:950px;margin:0 auto 3rem;padding:0 1.25rem;">
+  <div class="dash-grid" style="margin-bottom:1.25rem;">
+    <div class="dash-card"><div class="stat-lg">{{ session.score }}/{{ session.total_questions }}</div><p style="margin:0;color:var(--slate-500);">Correct answers</p></div>
+    <div class="dash-card"><div class="stat-lg">{{ percentage }}%</div><p style="margin:0;color:var(--slate-500);">MCQ score</p></div>
+    <div class="dash-card"><div class="stat-lg">{{ incorrect_count }}</div><p style="margin:0;color:var(--slate-500);">Incorrect</p></div>
+    <div class="dash-card"><div class="stat-lg">{{ unanswered_count }}</div><p style="margin:0;color:var(--slate-500);">Unanswered</p></div>
+  </div>
+
+  <div class="dash-card" style="margin-bottom:1.5rem;">
+    <h3 style="margin-top:0;">Performance Summary</h3>
+    {% if percentage >= 80 %}
+      <p style="color:#166534;">Strong performance. You answered most questions correctly.</p>
+    {% elif percentage >= 60 %}
+      <p style="color:#854d0e;">Good attempt. Review the explanations below to strengthen weak areas.</p>
+    {% else %}
+      <p style="color:#991b1b;">Needs improvement. Study the correct answers and explanations carefully.</p>
+    {% endif %}
+    <p style="margin:0;color:var(--slate-500);font-size:0.9rem;">This MCQ score is independent of your AI interview scores and does not overwrite them.</p>
+  </div>
+
+  <h2 style="font-size:1.25rem;margin-bottom:1rem;">Question-wise Review</h2>
+  {% for item in responses %}
+  <div class="dash-card" style="margin-bottom:.8rem;">
+    <div style="display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;">
+      <strong>Q{{ forloop.counter }}. {{ item.question.text }}</strong>
+      {% if item.is_correct %}
+        <span class="badge" style="background:#dcfce7;color:#166534;">Correct</span>
+      {% elif item.selected_option %}
+        <span class="badge" style="background:#fee2e2;color:#991b1b;">Incorrect</span>
+      {% else %}
+        <span class="badge" style="background:#f1f5f9;color:#475569;">Unanswered</span>
+      {% endif %}
+    </div>
+    <p style="margin:.75rem 0 .25rem;">Your selected option: <strong>{% if item.selected_option %}{{ item.selected_option }}{% else %}— Not answered{% endif %}</strong></p>
+    <p style="margin:.25rem 0;">Correct answer: <strong>{{ item.question.correct_option }} —
+      {% if item.question.correct_option == "A" %}{{ item.question.option_a }}
+      {% elif item.question.correct_option == "B" %}{{ item.question.option_b }}
+      {% elif item.question.correct_option == "C" %}{{ item.question.option_c }}
+      {% else %}{{ item.question.option_d }}{% endif %}
+    </strong></p>
+    {% if item.question.explanation %}
+      <p style="margin:.5rem 0 0;color:var(--slate-600);background:#f8fafc;padding:0.75rem;border-radius:8px;"><strong>Explanation:</strong> {{ item.question.explanation }}</p>
+    {% endif %}
+    <p style="margin:.4rem 0 0;font-size:0.85rem;color:var(--slate-500);">Category: {{ item.question.get_question_type_display }} · Time taken: {{ item.time_taken_seconds }}s</p>
+  </div>
+  {% empty %}
+  <div class="dash-card"><p>No responses recorded.</p></div>
+  {% endfor %}
+
+  <div style="margin-top:1.5rem;">
+    <a href="{% url 'interviews:mcq_setup' %}" class="btn btn-primary">Take Another MCQ Interview</a>
+    <a href="{% url 'accounts:dashboard' %}" class="btn btn-outline" style="margin-left:.5rem;">Dashboard</a>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Candidate Dashboard{% endblock %}
+
+{% block content %}
+<div class="dash-header">
+  <div class="container">
+    <h1 style="margin:0 0 0.35rem;">Welcome, {{ user.first_name|default:user.username }}!</h1>
+    <p style="margin:0;opacity:0.9;">Ready for your next mock interview?</p>
+  </div>
+</div>
+
+<div class="dash-grid">
+  <div class="dash-card">
+    <h3>📝 MCQ Interview</h3>
+    <p style="color:var(--slate-500);font-size:0.9rem;">Answer A/B/C/D questions with a timer and get an automatic score and separate report.</p>
+    <a href="{% url 'interviews:mcq_setup' %}" class="btn btn-primary" style="margin-top:1rem;">Start MCQ Interview →</a>
+  </div>
+  <div class="dash-card">
+    <h3>🎥 AI Video Interview</h3>
+    <p style="color:var(--slate-500);font-size:0.9rem;">Practice spoken answers using the existing interview question and AI evaluation flow.</p>
+    <a href="{% url 'interviews:role_selection' %}" class="btn btn-primary" style="margin-top:1rem;">Start AI Video Interview →</a>
+  </div>
+  <div class="dash-card">
+    <h3>Your Stats</h3>
+    <div class="stat-lg">{{ profile.total_interviews|default:0 }}</div>
+    <p style="margin:0;color:var(--slate-500);">Interviews completed</p>
+    <p style="margin-top:0.75rem;">Average score: <strong style="color:var(--emerald);">{{ profile.average_score|default:"—" }}</strong></p>
+  </div>
+  <div class="dash-card">
+    <h3>Experience Level</h3>
+    <p style="font-size:1.1rem;font-weight:600;color:var(--slate-800);">{{ profile.get_experience_level_display|default:"Not set" }}</p>
+    <a href="{% url 'accounts:profile' %}" class="btn btn-outline" style="margin-top:1rem;">Update Profile</a>
+  </div>
+</div>
+
+<div class="container" style="max-width:1100px;margin:0 auto 3rem;padding:0 1.25rem;">
+  <h2 style="font-size:1.25rem;margin-bottom:1rem;">Recent AI Interviews</h2>
+  {% if recent_sessions %}
+    <div style="display:grid;gap:0.75rem;">
+      {% for s in recent_sessions %}
+      <div class="dash-card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;">
+        <div>
+          <strong>{{ s.job_role.name }}</strong>
+          <span class="badge" style="margin-left:0.5rem;">{{ s.get_status_display }}</span>
+          <div style="font-size:0.85rem;color:var(--slate-500);">{{ s.created_at|date:"M d, Y H:i" }} · {{ s.get_difficulty_display }}</div>
+        </div>
+        <div>
+          {% if s.overall_score is not None %}<span style="font-weight:700;color:var(--emerald);font-size:1.2rem;">{{ s.overall_score }}%</span>{% endif %}
+          {% if s.status == "completed" %}
+            <a href="{% url 'interviews:results' s.pk %}" class="btn btn-outline" style="margin-left:0.75rem;">View Report</a>
+          {% elif s.status == "in_progress" %}
+            <a href="{% url 'interviews:interview_room' s.pk %}" class="btn btn-primary" style="margin-left:0.75rem;">Continue</a>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="dash-card" style="text-align:center;padding:2.5rem;"><p style="color:var(--slate-500);">No AI interviews yet.</p></div>
+  {% endif %}
+</div>
+
+<div class="container" style="max-width:1100px;margin:0 auto 3rem;padding:0 1.25rem;">
+  <h2 style="font-size:1.25rem;margin-bottom:1rem;">Recent MCQ Interviews</h2>
+  {% if recent_mcq_sessions %}
+    <div style="display:grid;gap:.75rem;">
+      {% for s in recent_mcq_sessions %}
+      <div class="dash-card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.75rem;">
+        <div><strong>{{ s.job_role.name }}</strong><span class="badge" style="margin-left:.5rem;">MCQ · {{ s.get_status_display }}</span><div style="font-size:.85rem;color:var(--slate-500);">{{ s.started_at|date:"M d, Y H:i" }} · {{ s.difficulty|title }}</div></div>
+        <div>{% if s.status == "completed" %}<strong style="color:var(--emerald);">{{ s.score }}/{{ s.total_questions }}</strong><a href="{% url 'interviews:mcq_report' s.pk %}" class="btn btn-outline" style="margin-left:.75rem;">View MCQ Report</a>{% else %}<a href="{% url 'interviews:mcq_room' s.pk %}" class="btn btn-primary">Continue MCQ</a>{% endif %}</div>
+      </div>
+      {% endfor %}
+    </div>
+  {% else %}<div class="dash-card"><p style="color:var(--slate-500);">No MCQ interviews yet.</p></div>{% endif %}
+</div>
+{% endblock %}

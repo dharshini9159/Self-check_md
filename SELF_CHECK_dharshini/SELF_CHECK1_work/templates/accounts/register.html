@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Create Account{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+  <div class="auth-visual">
+    <div class="brand" style="color:white;margin-bottom:2rem;">
+      <span class="logo" style="background:rgba(255,255,255,0.2);">✓</span> SELF CHECK
+    </div>
+    <h2>Join SELF CHECK<br>Start Your Interview Journey</h2>
+    <p>Create your account and unlock unlimited practice.</p>
+  </div>
+  <div class="auth-form-wrap">
+    <div class="auth-card">
+      <h1>Create Account</h1>
+      <p class="sub">Let's get started</p>
+      <form method="post" action="">
+        {% csrf_token %}
+        <div class="form-group">
+          <label>Full Name</label>
+          {{ form.full_name }}
+          {{ form.full_name.errors }}
+        </div>
+        <div class="form-group">
+          <label>Email Address</label>
+          {{ form.email }}
+          {{ form.email.errors }}
+        </div>
+        <div class="form-group">
+          <label>Phone Number</label>
+          {{ form.phone }}
+          {{ form.phone.errors }}
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          {{ form.password1 }}
+          {{ form.password1.errors }}
+        </div>
+        <div class="form-group">
+          <label>Confirm Password</label>
+          {{ form.password2 }}
+          {{ form.password2.errors }}
+        </div>
+        <div class="form-group">
+          <label>Account Type</label>
+          <div class="role-radios">
+            {% for radio in form.role %}
+              <label class="form-check">{{ radio.tag }} {{ radio.choice_label }}</label>
+            {% endfor %}
+          </div>
+          {{ form.role.errors }}
+        </div>
+        {% if form.non_field_errors %}
+          <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+        {% endif %}
+        <button type="submit" class="btn btn-primary btn-block" style="margin-top:0.75rem;">Register →</button>
+      </form>
+      <p style="text-align:center;margin-top:1.5rem;font-size:0.9rem;color:var(--slate-500);">
+        Already have an account? <a href="{% url 'accounts:login' %}">Login</a>
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}

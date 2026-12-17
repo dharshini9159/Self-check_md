@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Interview History{% endblock %}
+{% block content %}
+<div class="dash-header">
+  <div class="container"><h1 style="margin:0;">Interview History</h1></div>
+</div>
+<div class="container" style="max-width:900px;margin:0 auto 3rem;padding:0 1.25rem;">
+  {% for s in sessions %}
+  <div class="dash-card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;margin-bottom:0.75rem;">
+    <div>
+      <strong>{{ s.job_role.name }}</strong>
+      <span class="badge" style="margin-left:0.5rem;">{{ s.get_status_display }}</span>
+      <div style="font-size:0.85rem;color:var(--slate-500);">{{ s.created_at|date:"M d, Y H:i" }} · {{ s.get_difficulty_display }} · {{ s.total_questions }} Qs</div>
+    </div>
+    <div>
+      {% if s.overall_score is not None %}<span style="font-weight:700;color:var(--emerald);">{{ s.overall_score }}%</span>{% endif %}
+      {% if s.status == "completed" %}
+        <a href="{% url 'interviews:results' s.pk %}" class="btn btn-outline" style="margin-left:0.5rem;">Report</a>
+      {% elif s.status == "in_progress" %}
+        <a href="{% url 'interviews:interview_room' s.pk %}" class="btn btn-primary" style="margin-left:0.5rem;">Continue</a>
+      {% endif %}
+    </div>
+  </div>
+  {% empty %}
+  <div class="dash-card" style="text-align:center;">
+    <p>No interviews yet.</p>
+    <a href="{% url 'interviews:role_selection' %}" class="btn btn-primary">Start one</a>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}
